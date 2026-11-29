@@ -7,3 +7,4 @@ instances: 3800 (/home/lara/cube-eq/report_files.tsv; variants: see report_files
 host: Linux boudin 6.8.0-149-generic #149-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:21:10 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
 cpu:  Intel(R) Xeon(R) CPU E5-2620 0 @ 2.00GHz
 started: Tue Nov 24 01:57:12 PM UTC 2026
+finished: Sat Nov 28 01:04:05 PM UTC 2026
