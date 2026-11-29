@@ -1,0 +1,10 @@
+configuration: C1+C2first+C3-prop-eq
+options: --arith-cube-test --arith-cube-implied-eq --arith-cube-implied-eq-order=detect-first --arith-cube-eq-elim --arith-cube-propagate-eq --arith-cube-propagate-eq-form=equality
+binary: /home/lara/cvc5/build-release/bin/cvc5
+cvc5 1.4.1 [git 1bdccedb1 on branch cube-test-v2]
+timeout: 300 s (cvc5 --tlimit), jobs: 3, memory: 4000 MB
+instances: 247 (/home/lara/cube-eq/prop_files.tsv, from /home/lara/cvc5/project/scripts/../results/report_results/C1+C2first+C3.csv)
+host: Linux boudin 6.8.0-149-generic #149-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:21:10 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+cpu:  Intel(R) Xeon(R) CPU E5-2620 0 @ 2.00GHz
+started: Sat Nov 28 03:15:42 PM UTC 2026
+finished: Sat Nov 28 07:46:33 PM UTC 2026
