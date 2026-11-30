@@ -45,6 +45,6 @@ family, and all configurations side by side for each instance.
 - PAR-2 counts an unsolved instance as 600 s (twice the timeout).
 - The `file` column holds each instance's path on our machine
   (`/home/lara/cube-eq/...`). This only matters when rerunning the
-  propagation experiment; §5.3 of `../README.md` has a one-line command that
-  adapts it.
+  propagation experiment; the "Propagation experiment" section of
+  `../README.md` has a one-line command that adapts it.
 - Everything here was run with the binary from commit `1bdccedb1`.

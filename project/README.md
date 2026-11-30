@@ -1,135 +1,121 @@
-# The unit cube test in cvc5: artifact
+# The unit cube test in cvc5
 
-DCC831/DCC071 (UFMG) course project by Lara Amélia Maia de Freitas and Jorge
-Augusto de Lima e Silva.
+Course project for DCC831/DCC071 (UFMG), by Lara Amélia Maia de Freitas and
+Jorge Augusto de Lima e Silva.
 
-This artifact contains:
+We implemented in cvc5 1.4.1 the unit cube test of Bromberger and Weidenbach
+(IJCAR 2016), the detection of implied equalities (their Lemma 6), the
+elimination of equalities, and, as an addition of ours, the propagation of
+implied equalities to cvc5 as lemmas. This folder has the scripts and raw
+data of our evaluation. The report is submitted as a PDF together with this
+archive.
 
-- an implementation in cvc5 1.4.1 of the unit cube test of Bromberger and
-  Weidenbach (IJCAR 2016);
-- implied-equality detection (their Lemma 6);
-- equality elimination;
-- the propagation of implied equalities to cvc5 as lemmas;
-- the scripts, raw data and report of our evaluation.
+Where things are:
 
-| what | where |
-|---|---|
-| the report | submitted as a PDF with the archive (§6) |
-| every table, plot and number of the report, computed from the raw data | [`report/generated/`](report/generated/) |
-| design notes: decisions, how each component works, code map, testing plan | [`DESIGN.md`](DESIGN.md) |
-| new solver code | `src/theory/arith/linear/cube/` (`exact_simplex`, `unit_cube`, `equality_elimination`) |
-| integration into cvc5 | `src/theory/arith/linear/theory_arith_private.{h,cpp}` (`unitCubeTest` and the `cube*` helpers, called from `postCheck`); the options are in `src/options/arith_options.toml` |
-| unit tests (30) | `test/unit/theory/arith_{exact_simplex,unit_cube,equality_elimination}_white.cpp` |
-| regressions (30) | `test/regress/cli/regress0/arith/cube-test-*.smt2` |
-| experiment scripts | [`scripts/`](scripts/) (shared), [`scripts/reportScripts/`](scripts/reportScripts/) (the report's experiments and figures); [`scripts/README.md`](scripts/README.md) says which script does what |
-| raw results | [`results/report_results/`](results/report_results/), [`results/propagation_results/`](results/propagation_results/); [`results/README.md`](results/README.md) describes the files and columns |
+- `src/theory/arith/linear/cube/`: the new code (`exact_simplex`,
+  `unit_cube`, `equality_elimination`).
+- `src/theory/arith/linear/theory_arith_private.{h,cpp}`: how it is called
+  from cvc5 (`unitCubeTest` and the `cube*` functions, called from
+  `postCheck`). The options are in `src/options/arith_options.toml`.
+- `test/unit/theory/arith_{exact_simplex,unit_cube,equality_elimination}_white.cpp`:
+  30 unit tests.
+- `test/regress/cli/regress0/arith/cube-test-*.smt2`: 30 regressions.
+- `project/scripts/`: the experiment scripts (see `scripts/README.md`).
+- `project/results/`: the raw results (see `results/README.md`).
+- `project/report/generated/`: the report's tables, plots and numbers,
+  recomputed from the raw results.
 
-Everything is on the branch `cube-test-v2` of the repository, which starts
-from the `cvc5-1.4.1` tag. `git diff cvc5-1.4.1 -- src test` shows every
-change to cvc5.
+The code is on the branch `cube-test-v2`, which starts from the `cvc5-1.4.1`
+tag, so `git diff cvc5-1.4.1 -- src test` shows all our changes to cvc5.
 
-## 0. Getting started (about 1 hour, mostly the build)
+## Quick check
 
-The full evaluation takes days (§5). To check the artifact quickly:
+The full experiments take days. To check the artifact in about an hour
+(mostly the build), from the top folder of the archive:
 
 ```
-./configure.sh unrestricted --name=build-release --auto-download && make -C build-release -j$(nproc)   # §2
+./configure.sh unrestricted --name=build-release --auto-download && make -C build-release -j$(nproc)
 python3 -m venv ~/figs-venv && ~/figs-venv/bin/pip install -r project/scripts/reportScripts/requirements.txt
 ~/figs-venv/bin/python project/scripts/reportScripts/report_figures.py --out /tmp/generated
 diff /tmp/generated/numbers.txt project/report/generated/numbers.txt && echo "numbers reproduced"
 ```
 
-The third command recomputes every table, plot and number of the report from
-the raw CSVs (§5.4). To also rerun the solver on a few instances, see the
-end of §5.2.
+The third command recomputes all the numbers of the report from the raw
+results. To run the solver on a few instances, see "Main experiment" below.
 
-## 1. Requirements (Linux)
+## Requirements
 
-We ran the experiments on Ubuntu with Linux 6.8 (x86-64). Any recent Linux
-distribution should work. The build needs:
-
-| dependency | version | Ubuntu 24.04 package |
-|---|---|---|
-| GCC / G++ | ≥ 10 (or Clang ≥ 12) | `build-essential` |
-| CMake | ≥ 3.16 | `cmake` |
-| GNU Make | any | `make` |
-| Python | ≥ 3.9 (3.7 for the build alone), with `venv` and `pip` | `python3 python3-venv python3-pip` |
-| GMP | ≥ 6.3 | `libgmp-dev` (or let `--auto-download` build it) |
-| Git, curl | any | `git curl` |
-
-The build also needs MPFR, CaDiCaL, SymFPU, LibPoly and the Python module
-`pyparsing` (and `tomli` with Python < 3.11). `./configure.sh --auto-download`
-downloads and builds them, at the versions pinned by cvc5 1.4.1.
-
-Versions we built and tested with (Ubuntu 24.04; the experiments ran on
-Ubuntu with Linux 6.8.0, x86-64):
-
-| tool or library | version | how it was installed |
-|---|---|---|
-| GCC | 13.3.0 | Ubuntu package |
-| CMake | 3.28.3 | Ubuntu package |
-| GNU Make | 4.3 | Ubuntu package |
-| Python | 3.12.3 | Ubuntu package |
-| GMP | 6.3.0 | Ubuntu package `libgmp-dev` |
-| MPFR | 4.2.2 | `--auto-download` |
-| CaDiCaL | rel-2.1.3-elevate | `--auto-download` |
-| SymFPU | commit 40bdec00e99f | `--auto-download` |
-| LibPoly | 0.2.1 | `--auto-download` |
-| pyparsing | 3.1.1 | `--auto-download` (into the build's venv) |
-| zstandard (benchmarks only) | latest from pip | `fetch_benchmarks.sh` |
-| numpy, scipy, matplotlib (figures only) | see `requirements.txt` | pip |
-
-The experiments also need:
-
-- `bash` and `flock` (`util-linux`);
-- about 2 GB of disk for the benchmarks;
-- `zstandard`, installed automatically by `fetch_benchmarks.sh` into a
-  virtual environment.
-
-Regenerating the tables and figures needs Python ≥ 3.9 with the packages in
-[`scripts/reportScripts/requirements.txt`](scripts/reportScripts/requirements.txt)
-(numpy, scipy, matplotlib; we used Python 3.12).
+Linux, x86-64. We used Ubuntu 24.04 to build and test, and Ubuntu with Linux
+6.8 for the experiments. On Ubuntu:
 
 ```
 sudo apt-get install -y build-essential cmake make git curl \
     python3 python3-venv python3-pip libgmp-dev
 ```
 
-## 2. Build
+Minimum versions: GCC 10 (or Clang 12), CMake 3.16, Python 3.9, GMP 6.3. The
+other libraries (MPFR, CaDiCaL, SymFPU, LibPoly) and the Python module
+`pyparsing` are downloaded and built by `./configure.sh --auto-download`, at
+the versions cvc5 1.4.1 pins.
 
-From the repository root (the top directory of the archive):
+The versions we used:
+
+| | version |
+|---|---|
+| GCC | 13.3.0 |
+| CMake | 3.28.3 |
+| GNU Make | 4.3 |
+| Python | 3.12.3 |
+| GMP | 6.3.0 (`libgmp-dev`) |
+| MPFR | 4.2.2 |
+| CaDiCaL | rel-2.1.3-elevate |
+| SymFPU | commit 40bdec00e99f |
+| LibPoly | 0.2.1 |
+| pyparsing | 3.1.1 |
+
+For the experiments you also need `bash`, `flock` (from `util-linux`) and
+about 2 GB of disk for the benchmarks. `fetch_benchmarks.sh` installs the
+Python package `zstandard` into a virtual environment by itself. The figures
+need the packages in `scripts/reportScripts/requirements.txt` (numpy, scipy,
+matplotlib).
+
+## Build
+
+From the top folder:
 
 ```
-./configure.sh unrestricted --name=build-release --auto-download   # optimized, used for all experiments
+./configure.sh unrestricted --name=build-release --auto-download
 make -C build-release -j$(nproc)
 
-./configure.sh debug --name=build-debug --auto-download          # assertions and unit tests
+./configure.sh debug --name=build-debug --auto-download     # only for the tests
 make -C build-debug -j$(nproc)
 ```
 
-`unrestricted` is cvc5's optimized build (assertions off). Every experiment
-used this build. The first build needs internet access for `--auto-download`
-and takes about 30–60 minutes with 8 cores. §3 has a first command to try.
+`unrestricted` is cvc5's optimized build, and it is the one we used for all
+experiments. The first build needs internet (for `--auto-download`) and takes
+30 to 60 minutes with 8 cores.
 
-The experiments were run with the binary built from commit `1bdccedb1`
-(recorded in every `results/*/*.setup.txt`). Later commits change only
-comments, documentation and report files, not the solver's code.
+The results were produced with the binary built from commit `1bdccedb1` (it
+is written in each `results/*/*.setup.txt`). The commits after it only change
+comments, documentation and report files.
 
-## 3. Run the tool
+## Running cvc5 with the test
 
-All components are off by default. With no new option, cvc5 behaves exactly
-like 1.4.1.
+Everything is off by default, and without the new options cvc5 behaves like
+1.4.1. The options are:
 
-| option | component |
-|---|---|
-| `--arith-cube-test` | C1: the unit cube test |
-| `--arith-cube-implied-eq` | C2: implied-equality detection |
-| `--arith-cube-implied-eq-order=test-first\|detect-first` | when C2 runs (after a failed test, the default, or before the test) |
-| `--arith-cube-eq-elim` | C3: eliminate equalities before the test |
-| `--arith-cube-propagate-eq` | send implied equalities to cvc5 as lemmas when the test fails |
-| `--arith-cube-propagate-eq-form=bound\|equality` | the form of these lemmas (default `bound`) |
+- `--arith-cube-test`: the unit cube test (C1).
+- `--arith-cube-implied-eq`: detection of implied equalities (C2).
+- `--arith-cube-implied-eq-order=test-first|detect-first`: run C2 after a
+  failed test (default) or before the test.
+- `--arith-cube-eq-elim`: eliminate the equalities before the test (C3).
+- `--arith-cube-propagate-eq`: when the test fails, send the implied
+  equalities to cvc5 as lemmas.
+- `--arith-cube-propagate-eq-form=bound|equality`: the form of these lemmas
+  (default `bound`).
 
-The full pipeline of the report (C1+C2first+C3), with the test's statistics:
+Example with the full pipeline used in the report (C1+C2first+C3), printing
+the answer and the test's statistics:
 
 ```
 build-release/bin/cvc5 --arith-cube-test --arith-cube-implied-eq \
@@ -138,10 +124,12 @@ build-release/bin/cvc5 --arith-cube-test --arith-cube-implied-eq \
   | grep -E '^(sat|unsat|unknown)$|cube::'
 ```
 
-Add `--check-models` (sat) or `--check-proofs` (unsat) to have cvc5 verify an
-answer. In a debug build, `-t arith::cube` traces what the test does.
+`--check-models` (for sat) and `--check-proofs` (for unsat) make cvc5 check
+its answer. In the debug build, `-t arith::cube` prints what the test does.
 
-## 4. Tests
+## Tests
+
+In the debug build:
 
 ```
 build-debug/bin/test/unit/theory/arith_exact_simplex_white
@@ -150,40 +138,54 @@ build-debug/bin/test/unit/theory/arith_equality_elimination_white
 cd build-debug && ctest -R cube-test        # the 30 regressions
 ```
 
-[`DESIGN.md`](DESIGN.md) §9 lists what each test checks. It also covers the
-debug sweep over cvc5's arithmetic regressions with
-`--check-models --check-proofs` and the mutation check
-(`scripts/testing/mutate.sh`, results in `results/mutation/`).
+- `arith_exact_simplex_white` (9 tests): feasible and infeasible systems,
+  strict bounds, the explanations (checked to be real Farkas conflicts), the
+  pivot limit, and random systems.
+- `arith_unit_cube_white` (11 tests): the shifts, the paper's example,
+  equalities and no room for a cube, implied equalities, the pivot limit, and
+  random tests (a cube that fits is found, every point found is a solution,
+  the implied equalities found are real).
+- `arith_equality_elimination_white` (10 tests): unit coefficients,
+  decomposition with fresh variables, the cases without integer solutions,
+  the step limit, and 200 random systems compared with brute force.
+- The regressions are small SMT-LIB files, one per situation (the test
+  succeeds, is skipped, finds no room, implied equalities, elimination,
+  disequalities, unsat problems, propagation, ...). Most also check the
+  statistics and use `--check-models`.
 
-## 5. Reproduce the evaluation
+We also ran cvc5's own arithmetic regressions in the debug build with all
+the new options and `--check-models --check-proofs`, and compared the answers
+with plain cvc5: no different answer, failed check or assertion.
 
-### 5.1 Benchmarks
+Finally, a mutation check: `scripts/testing/mutate.sh` puts one bug at a time
+in the code (wrong shift, rounding down, skipping the disequality check, a
+missing bound in an explanation, ...) and runs the tests. All 6 bugs were
+caught. This was done before C3 existed; the output is in
+`results/mutation/summary.txt`.
+
+## Reproducing the experiments
+
+### Benchmarks
 
 ```
 project/scripts/fetch_benchmarks.sh ~/cube-eq
 ```
 
-This script:
+This downloads `QF_LIA.tar.zst` of the SMT-LIB 2024 release (Zenodo record
+11061097), checks its MD5 and extracts the five families we use (`dillig`,
+`slacks`, `CAV_2009_benchmarks`, `prime-cone`, `20180326-Bromberger`; 1,900
+files). The experiment scripts call it themselves the first time, so you do
+not need to run it.
 
-1. downloads `QF_LIA.tar.zst` of the SMT-LIB 2024 release (Zenodo record
-   11061097);
-2. checks the archive's MD5;
-3. extracts the five families: `dillig`, `slacks`, `CAV_2009_benchmarks`,
-   `prime-cone` and `20180326-Bromberger` (1,900 files).
+`scripts/make_implied_eq.py` builds the 1,900 variants with implied
+equalities (`+ie`, `+ie2`), and `scripts/reportScripts/prepare_report.py`
+chooses, with a fixed seed, which variant each file gets. So the same release
+always gives the same 3,800 instances. The list we used is in
+`results/report_results/*.csv.files`.
 
-You don't need to run it separately: the experiment scripts call it the first
-time.
+### Main experiment (Tables 2-4, Figures 1-2)
 
-The 1,900 variants with implied equalities (`+ie`, `+ie2`) are generated by
-`scripts/make_implied_eq.py`. `scripts/reportScripts/prepare_report.py` uses
-a fixed seed to decide which variant each file gets. The same release
-therefore always gives the same 3,800 instances. `results/report_results/*.csv.files`
-lists them as they were on our machine.
-
-### 5.2 Main experiment (Tables 2–4, Figures 1–2)
-
-There are six configurations, each with its own script. The scripts can run
-at the same time.
+Six configurations, one script each:
 
 | configuration | script | options |
 |---|---|---|
@@ -195,30 +197,24 @@ at the same time.
 | `C1+C2first+C3` | `report_c2first_c3.sh` | C1+C2first plus `--arith-cube-eq-elim` |
 
 ```
-cd ~/cvc5      # the repository
+cd ~/cvc5      # the top folder
 project/scripts/reportScripts/report_all.sh build-release/bin/cvc5 ~/cube-eq   # all six in the background
-# or one per terminal:
+# or one per terminal, e.g.
 project/scripts/reportScripts/report_c1.sh build-release/bin/cvc5 ~/cube-eq
 ```
 
-- **Settings:** 300 s timeout and 4,000 MB memory per run, one run at a
-  time per configuration. The variables `TIMEOUT`, `MEM_MB` and `JOBS`
-  change them.
-- **Results:** each configuration writes
-  `project/results/report_results/NAME.csv`, one row per instance with the
-  answer, the times and every `cube::` statistic. It also writes
-  `NAME.setup.txt` with the machine, options and start and end times. To
-  write elsewhere, set `RESULTS=dir`, which you should do so that the
-  committed data is kept.
-- **Resuming:** an interrupted script resumes where it stopped.
+Each run has a 300 s timeout and 4,000 MB of memory, and each configuration
+runs one instance at a time (change this with `TIMEOUT`, `MEM_MB` and `JOBS`).
+Each configuration writes `project/results/report_results/NAME.csv` and
+`NAME.setup.txt`; set `RESULTS=dir` to write somewhere else and keep our
+results. A stopped script continues where it stopped.
 
-On our machine, a 2.0 GHz Xeon E5-2620 running all six configurations at
-once, each configuration took 1.3 to 4 days. B0-nobrab, the slowest, was
-stopped after 3,244 instances.
+On our machine (a 2.0 GHz Xeon E5-2620, all six at once) each configuration
+took between 1.3 and 4 days. B0-nobrab, the slowest, was stopped after 3,244
+instances.
 
-To rerun only a few instances, give `run_bench.py` a short file list. For
-example, the first 20 instances with the full pipeline (the instances, in
-order, are in `WORKDIR/report_files.tsv` once `prepare_report.py` has run):
+To run only a few instances, e.g. the first 20 with the full pipeline
+(`report_files.tsv` is written by `prepare_report.py`):
 
 ```
 head -20 ~/cube-eq/report_files.tsv > /tmp/sample.tsv
@@ -227,22 +223,18 @@ python3 project/scripts/run_bench.py --binary build-release/bin/cvc5 \
   --config "C1+C2first+C3=--arith-cube-test --arith-cube-implied-eq --arith-cube-implied-eq-order=detect-first --arith-cube-eq-elim"
 ```
 
-Compare the `answer` column with the same rows of
+and compare the `answer` column with the same lines of
 `results/report_results/C1+C2first+C3.csv`.
 
-### 5.3 Propagation experiment (Table 5)
+### Propagation experiment (Table 5)
 
 `prepare_propagation.py` picks 247 instances from the C1+C2first+C3 results
-(seed 1). These are:
-
-- the 97 instances solved although the test failed with implied equalities;
-- 150 of the timeouts.
-
-The script needs the paths in that CSV to exist. On a new machine, rewrite
-our paths first:
+(seed 1): the 97 solved although the test failed with implied equalities,
+and 150 of the timeouts. It reads the paths in that CSV, which are the ones
+on our machine, so on another machine change them first (the `sed` line):
 
 ```
-W=$HOME/cube-eq      # the WORKDIR of 5.2
+W=$HOME/cube-eq      # the folder used for the main experiment
 sed "s|/home/lara/cube-eq|$W|g" project/results/report_results/C1+C2first+C3.csv > $W/report-C3.csv
 for N in C1+C2first+C3-noprop C1+C2first+C3-prop-bound C1+C2first+C3-prop-eq; do
   REPORT=$W/report-C3.csv RESULTS=$W/prop_results \
@@ -250,78 +242,56 @@ for N in C1+C2first+C3-noprop C1+C2first+C3-prop-bound C1+C2first+C3-prop-eq; do
 done
 ```
 
-Each configuration runs 3 instances at a time (`JOBS`, default 3). The
-timeout is passed to cvc5 as `--tlimit`, so runs that time out still report
-their statistics. Each configuration took about 4.5 h. The chosen instances
-are listed in `results/propagation_results/*.csv.files`.
+Each configuration runs 3 instances at a time (`JOBS`) and took about 4.5
+hours. Here cvc5 gets the timeout itself (`--tlimit`), so runs that time out
+still have statistics. The 247 instances are listed in
+`results/propagation_results/*.csv.files`.
 
-### 5.4 Tables and figures
+### Tables and figures
 
-Every table, plot and number in the report's evaluation section comes from
-the CSVs in `results/` and one script:
+All tables, plots and numbers of the report's evaluation come from the CSVs
+in `results/` and one script:
 
 ```
 python3 -m venv ~/figs-venv && ~/figs-venv/bin/pip install -r project/scripts/reportScripts/requirements.txt
 ~/figs-venv/bin/python project/scripts/reportScripts/report_figures.py
 ```
 
-It reads `results/report_results/` and `results/propagation_results/`
-(change them with `--results` and `--prop`). It writes to
-`report/generated/` (change it with `--out`):
+It writes to `report/generated/` (`--out` changes this; `--results` and
+`--prop` change where it reads from). What is where:
 
-| report | output of `report_figures.py` |
+| in the report | in `report/generated/` |
 |---|---|
-| soundness paragraph (wrong answers, disagreements, crashes, unknown status) | `numbers.txt`, "Soundness" |
-| Table 2 (`tab:summary`): solved, PAR-2, speed-ups, Wilcoxon | `numbers.txt`, "Table 2" |
-| Figure 1 (`fig:cactus`) and the "within 0.1 s / 1 s / 10 s" counts | `cactus.tex` (pgfplots data) and `numbers.txt`, "Figure 1" |
-| Figure 2 (`fig:scatter`) and the "at least 2× faster/slower" counts | `scatter_trio.pdf` and `numbers.txt`, "Figure 2" |
-| Table 3 (`tab:cube-stats`), the test's time and CPU share | `numbers.txt`, "Table 3" |
-| gained/lost instances per family, the 350 instances nobody solves | `numbers.txt`, "Gained / lost" |
-| Table 4 (`tab:brab`), on the 3,244 instances all six configurations ran | `numbers.txt`, "Table 4" |
-| Table 5 (`tab:prop`) and the propagation paragraph | `numbers.txt`, "Table 5" |
+| soundness paragraph | `numbers.txt`, "Soundness" |
+| Table 2: solved, PAR-2, speed-ups | `numbers.txt`, "Table 2" |
+| Figure 1 (cactus plot) and the counts within 0.1 / 1 / 10 s | `cactus.tex` and `numbers.txt`, "Figure 1" |
+| Figure 2 (scatter plots) and the 2x faster/slower counts | `scatter_trio.pdf` and `numbers.txt`, "Figure 2" |
+| Table 3: statistics of the test | `numbers.txt`, "Table 3" |
+| instances gained and lost, the 350 nobody solves | `numbers.txt`, "Gained / lost" |
+| Table 4: with and without brab | `numbers.txt`, "Table 4" |
+| Table 5: propagation | `numbers.txt`, "Table 5" |
 
-The outputs computed from the committed data are in
-[`report/generated/`](report/generated/).
+The files there now were computed from our results. The cactus plot in the
+report uses part of the points in `cactus.tex`, and its Figure 2 differs from
+`scatter_trio.pdf` only in style.
 
-- **Cactus plot:** the report's coordinates are a subset of the points in
-  `cactus.tex`.
-- **Scatter plot:** the report's Figure 2 was drawn from the same data as
-  `scatter_trio.pdf`. The two differ only in styling.
+`report_stats.py` and `report_summary.sh` (also in `reportScripts/`) give
+other summaries: per family, per file, and solver statistics.
 
-Two other summaries are available:
+### About the data
 
-- `scripts/reportScripts/report_stats.py` gives per-family tables, per-file
-  side-by-side results, and solver statistics;
-- `scripts/reportScripts/report_summary.sh` gives the per-family summary of
-  `scripts/summarize.py`.
+- An unsolved run has `answer` = `none`, and PAR-2 counts it as 600 s.
+- B0 is our binary with all new options off, not a separate build of cvc5
+  1.4.1. With the options off our code is never reached.
+- `results/README.md` explains the files and columns.
 
-### 5.5 Notes on the data
-
-- **Paths:** the CSVs contain the paths on our machine (`/home/lara/cube-eq/...`).
-  The scripts identify instances by these paths, and the family is in its
-  own column.
-- **Unsolved runs:** `answer` is `none` for a run that hit the timeout
-  (`timeout=True`). PAR-2 counts such runs as 600 s.
-- **B0:** B0 is our binary with every new option off, not a separate build
-  of cvc5 1.4.1. With the options off, the new code is never reached.
-- **Other results:** `results/mutation/` holds the mutation check (§4).
-  Scripts and results of earlier experiments that are not in the report are
-  not part of the artifact.
-
-## 6. Report
-
-The report is submitted as a PDF together with this archive. Its LaTeX
-source is not part of the artifact. Every table, plot and number of its
-evaluation section is computed from the raw data by `report_figures.py`
-(§5.4), and `report/generated/` holds that script's outputs.
-
-## 7. Packing the artifact
+## Making the archive
 
 ```
 git archive --format=tar.gz --prefix=cube-test-artifact/ -o cube-test-artifact.tar.gz HEAD
 ```
 
-This packs every file of the last commit (the cvc5 sources with our changes,
-the tests and all of `project/`). Build directories, benchmarks and untracked
-files are not included. The archive unpacks into `cube-test-artifact/`, which
-is the repository root used by every command above.
+This packs the files of the last commit: the cvc5 sources with our changes,
+the tests and `project/`. Build folders, benchmarks and files not in git are
+left out. The archive unpacks into `cube-test-artifact/`, which is the top
+folder used by the commands above.
