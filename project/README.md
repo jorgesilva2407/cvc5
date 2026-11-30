@@ -14,7 +14,8 @@ This artifact contains:
 
 | what | where |
 |---|---|
-| the report (LaTeX source; the PDF is submitted with the archive) | [`report/`](report/) |
+| the report | submitted as a PDF with the archive (§6) |
+| every table, plot and number of the report, computed from the raw data | [`report/generated/`](report/generated/) |
 | design notes: decisions, how each component works, code map, testing plan | [`DESIGN.md`](DESIGN.md) |
 | the proposal | [`_SMT__Proposal-1-4.pdf`](_SMT__Proposal-1-4.pdf) |
 | new solver code | `src/theory/arith/linear/cube/` (`exact_simplex`, `unit_cube`, `equality_elimination`) |
@@ -27,6 +28,21 @@ This artifact contains:
 Everything is on the branch `cube-test-v2` of the repository, which starts
 from the `cvc5-1.4.1` tag. `git diff cvc5-1.4.1 -- src test` shows every
 change to cvc5.
+
+## 0. Getting started (about 1 hour, mostly the build)
+
+The full evaluation takes days (§5). To check the artifact quickly:
+
+```
+./configure.sh unrestricted --name=build-release --auto-download && make -C build-release -j$(nproc)   # §2
+python3 -m venv ~/figs-venv && ~/figs-venv/bin/pip install -r project/scripts/reportScripts/requirements.txt
+~/figs-venv/bin/python project/scripts/reportScripts/report_figures.py --out /tmp/generated
+diff /tmp/generated/numbers.txt project/report/generated/numbers.txt && echo "numbers reproduced"
+```
+
+The third command recomputes every table, plot and number of the report from
+the raw CSVs (§5.4). To also rerun the solver on a few instances, see the
+end of §5.2.
 
 ## 1. Requirements (Linux)
 
@@ -42,9 +58,27 @@ distribution should work. The build needs:
 | GMP | ≥ 6.3 | `libgmp-dev` (or let `--auto-download` build it) |
 | Git, curl | any | `git curl` |
 
-The build also needs MPFR, CaDiCaL, SymFPU and the Python modules `tomli` and
-`pyparsing`. `./configure.sh --auto-download` downloads and builds them, at
-the versions pinned by cvc5 1.4.1.
+The build also needs MPFR, CaDiCaL, SymFPU, LibPoly and the Python module
+`pyparsing` (and `tomli` with Python < 3.11). `./configure.sh --auto-download`
+downloads and builds them, at the versions pinned by cvc5 1.4.1.
+
+Versions we built and tested with (Ubuntu 24.04; the experiments ran on
+Ubuntu with Linux 6.8.0, x86-64):
+
+| tool or library | version | how it was installed |
+|---|---|---|
+| GCC | 13.3.0 | Ubuntu package |
+| CMake | 3.28.3 | Ubuntu package |
+| GNU Make | 4.3 | Ubuntu package |
+| Python | 3.12.3 | Ubuntu package |
+| GMP | 6.3.0 | Ubuntu package `libgmp-dev` |
+| MPFR | 4.2.2 | `--auto-download` |
+| CaDiCaL | rel-2.1.3-elevate | `--auto-download` |
+| SymFPU | commit 40bdec00e99f | `--auto-download` |
+| LibPoly | 0.2.1 | `--auto-download` |
+| pyparsing | 3.1.1 | `--auto-download` (into the build's venv) |
+| zstandard (benchmarks only) | latest from pip | `fetch_benchmarks.sh` |
+| numpy, scipy, matplotlib (figures only) | see `requirements.txt` | pip |
 
 The experiments also need:
 
@@ -64,7 +98,7 @@ sudo apt-get install -y build-essential cmake make git curl \
 
 ## 2. Build
 
-From the repository root:
+From the repository root (the top directory of the archive):
 
 ```
 ./configure.sh unrestricted --name=build-release --auto-download   # optimized, used for all experiments
@@ -75,7 +109,12 @@ make -C build-debug -j$(nproc)
 ```
 
 `unrestricted` is cvc5's optimized build (assertions off). Every experiment
-used this build.
+used this build. The first build needs internet access for `--auto-download`
+and takes about 30–60 minutes with 8 cores. §3 has a first command to try.
+
+The experiments were run with the binary built from commit `1bdccedb1`
+(recorded in every `results/*/*.setup.txt`). Later commits change only
+comments, documentation and report files, not the solver's code.
 
 ## 3. Run the tool
 
@@ -178,6 +217,20 @@ On our machine, a 2.0 GHz Xeon E5-2620 running all six configurations at
 once, each configuration took 1.3 to 4 days. B0-nobrab, the slowest, was
 stopped after 3,244 instances.
 
+To rerun only a few instances, give `run_bench.py` a short file list. For
+example, the first 20 instances with the full pipeline (the instances, in
+order, are in `WORKDIR/report_files.tsv` once `prepare_report.py` has run):
+
+```
+head -20 ~/cube-eq/report_files.tsv > /tmp/sample.tsv
+python3 project/scripts/run_bench.py --binary build-release/bin/cvc5 \
+  --file-list /tmp/sample.tsv --out /tmp/sample.csv --timeout 300 --mem-mb 4000 \
+  --config "C1+C2first+C3=--arith-cube-test --arith-cube-implied-eq --arith-cube-implied-eq-order=detect-first --arith-cube-eq-elim"
+```
+
+Compare the `answer` column with the same rows of
+`results/report_results/C1+C2first+C3.csv`.
+
 ### 5.3 Propagation experiment (Table 5)
 
 `prepare_propagation.py` picks 247 instances from the C1+C2first+C3 results
@@ -233,8 +286,8 @@ The outputs computed from the committed data are in
 
 - **Cactus plot:** the report's coordinates are a subset of the points in
   `cactus.tex`.
-- **Scatter plot:** `report/figures/scatter_trio.pdf` was drawn from the same
-  data. The two versions differ only in styling.
+- **Scatter plot:** the report's Figure 2 was drawn from the same data as
+  `scatter_trio.pdf`. The two differ only in styling.
 
 Two other summaries are available:
 
@@ -265,8 +318,18 @@ Two other summaries are available:
 
 ## 6. Report
 
-`report/main.tex` (LIPIcs, `lipics-v2021.cls` included) builds with
+The report is submitted as a PDF together with this archive. Its LaTeX
+source is not part of the artifact. Every table, plot and number of its
+evaluation section is computed from the raw data by `report_figures.py`
+(§5.4), and `report/generated/` holds that script's outputs.
+
+## 7. Packing the artifact
 
 ```
-cd project/report && latexmk -pdf main.tex
+git archive --format=tar.gz --prefix=cube-test-artifact/ -o cube-test-artifact.tar.gz HEAD
 ```
+
+This packs every file of the last commit (the cvc5 sources with our changes,
+the tests and all of `project/`). Build directories, benchmarks and untracked
+files are not included. The archive unpacks into `cube-test-artifact/`, which
+is the repository root used by every command above.
