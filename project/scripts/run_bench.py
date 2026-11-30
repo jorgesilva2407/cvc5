@@ -161,7 +161,7 @@ def main():
     configs = dict(c.split("=", 1) for c in args.config) or DEFAULT_CONFIGS
 
     if args.file_list:
-        # lines "FAMILY<TAB>PATH", as written by prepare_eq_order.py
+        # lines "FAMILY<TAB>PATH", as written by reportScripts/prepare_report.py
         with open(args.file_list) as fh:
             files = [tuple(l.rstrip("\n").split("\t", 1)) for l in fh
                      if l.strip()]

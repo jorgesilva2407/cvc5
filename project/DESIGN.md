@@ -660,7 +660,7 @@ worktree, never in the main checkout:
 ```
 git worktree add --detach ../cvc5-mutation
 # copy the uncommitted changes into it, configure a debug build in ../cvc5-mutation/build
-project/scripts/mutate.sh ../cvc5-mutation /some/output/dir
+project/scripts/testing/mutate.sh ../cvc5-mutation /some/output/dir
 ```
 
 Done so far (results in [`results/mutation/`](results/mutation/summary.txt)):
@@ -747,14 +747,17 @@ python3 project/scripts/summarize.py results.csv --timeout 60
 `run_bench.py` can be interrupted and resumed (it skips runs already in the
 CSV), and takes other configurations with `--config NAME="OPTIONS"`.
 
+(These earlier experiments and their scripts are not part of the artifact;
+they were moved out of the repository after the report was written.)
+
 Experiment on the order of C2: plain cvc5, C1, and C2 before C1. One script
 per configuration, so they can run at the same time:
 
 ```
-project/scripts/eq_order_b0.sh      build-release/bin/cvc5 ~/cube-eq
-project/scripts/eq_order_c1.sh      build-release/bin/cvc5 ~/cube-eq
-project/scripts/eq_order_c2first.sh build-release/bin/cvc5 ~/cube-eq
-project/scripts/eq_order_summary.sh ~/cube-eq     # when they are done
+project/scripts/earlier/eq_order_b0.sh      build-release/bin/cvc5 ~/cube-eq
+project/scripts/earlier/eq_order_c1.sh      build-release/bin/cvc5 ~/cube-eq
+project/scripts/earlier/eq_order_c2first.sh build-release/bin/cvc5 ~/cube-eq
+project/scripts/earlier/eq_order_summary.sh ~/cube-eq     # when they are done
 ```
 
 Optional environment variables: `TIMEOUT` (default 300 s), `JOBS` (runs in
@@ -789,6 +792,9 @@ where it skips the test, `cube.skippedImpliedEquality`).
 
 ### Experiments: propagation and overhead
 
+(These earlier experiments and their scripts are not part of the artifact;
+they were moved out of the repository after the report was written.)
+
 Two experiments, each with a driver that runs its configurations at the same
 time (one process each, `JOBS` per configuration, default 1) and can be
 interrupted and resumed. Both are meant for the Linux benchmark machine
@@ -817,7 +823,7 @@ real directories would become part of the results.
 
 ```
 B=$HOME/cvc5/build-release/bin/cvc5
-cd $HOME/cvc5/project/scripts
+cd $HOME/cvc5/project/scripts/earlier
 env SOURCE=$HOME/cube-eq TIMEOUT=5 ./propagation_experiment.sh $B /tmp/prop-smoke
 env ARCHIVE=$HOME/cube-eq/download/QF_LIA.tar.zst COUNT=10 TIMEOUT=5 \
   ./overhead_experiment.sh $B /tmp/oh-smoke

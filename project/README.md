@@ -22,7 +22,7 @@ This artifact contains:
 | integration into cvc5 | `src/theory/arith/linear/theory_arith_private.{h,cpp}` (`unitCubeTest` and the `cube*` helpers, called from `postCheck`); the options are in `src/options/arith_options.toml` |
 | unit tests (30) | `test/unit/theory/arith_{exact_simplex,unit_cube,equality_elimination}_white.cpp` |
 | regressions (30) | `test/regress/cli/regress0/arith/cube-test-*.smt2` |
-| experiment scripts | [`scripts/`](scripts/) (shared), [`scripts/reportScripts/`](scripts/reportScripts/) (the report's experiments and figures) |
+| experiment scripts | [`scripts/`](scripts/) (shared), [`scripts/reportScripts/`](scripts/reportScripts/) (the report's experiments and figures); [`scripts/README.md`](scripts/README.md) says which script does what |
 | raw results | [`results/report_results/`](results/report_results/), [`results/propagation_results/`](results/propagation_results/) |
 
 Everything is on the branch `cube-test-v2` of the repository, which starts
@@ -154,7 +154,7 @@ cd build-debug && ctest -R cube-test        # the 30 regressions
 [`DESIGN.md`](DESIGN.md) §9 lists what each test checks. It also covers the
 debug sweep over cvc5's arithmetic regressions with
 `--check-models --check-proofs` and the mutation check
-(`scripts/mutate.sh`, results in `results/mutation/`).
+(`scripts/testing/mutate.sh`, results in `results/mutation/`).
 
 ## 5. Reproduce the evaluation
 
@@ -305,16 +305,9 @@ Two other summaries are available:
   (`timeout=True`). PAR-2 counts such runs as 600 s.
 - **B0:** B0 is our binary with every new option off, not a separate build
   of cvc5 1.4.1. With the options off, the new code is never reached.
-- **Earlier experiments:** some scripts and results are not part of the
-  report. They are kept for completeness:
-  - `scripts/eq_order_*.sh`, `prepare_eq_order.py`, `results/demoResults/`:
-    a first comparison of B0, C1 and C2-first on 387 instances;
-  - `scripts/propagation_experiment.sh`, `overhead_experiment.sh`,
-    `report_experiments.py`: an earlier design of the propagation and
-    overhead experiments, which the report does not use (its propagation
-    experiment is the one in 5.3);
-  - `results/sample30-t60/`: the first 150-file sample, 60 s;
-  - `results/mutation/`: the mutation check.
+- **Other results:** `results/mutation/` holds the mutation check (§4).
+  Scripts and results of earlier experiments that are not in the report are
+  not part of the artifact.
 
 ## 6. Report
 
