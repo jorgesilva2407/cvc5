@@ -800,39 +800,29 @@ class TheoryArithPrivate : protected EnvObj
   void replayAssert(ConstraintP c);
 
   /**
-   * Unit cube test (Bromberger and Weidenbach, IJCAR 2016).
+   * The unit cube test (Bromberger and Weidenbach, IJCAR 2016). Returns true
+   * if it found an integer solution, which is then the current assignment.
    *
-   * Copies the current problem Ax <= b into a CubeProblem and runs the test
-   * on it with a separate exact simplex (see cube/unit_cube.h), so the
-   * tableau, assignment and constraints of this solver are not touched. If
-   * the shifted system is satisfiable, its solution is rounded, checked
-   * against all asserted bounds and disequalities, and installed as the
-   * current assignment; true is returned in that case.
+   * The test works on a copy of the problem (cubeSnapshot) and solves it with
+   * its own simplex, so this solver's tableau and constraints are never
+   * touched. If the shifted system has a solution, it is rounded, checked
+   * against every asserted bound and disequality, and installed.
    *
-   * An equality (a variable with equal bounds) leaves no room for a cube. If
-   * there is one, the test is skipped, unless --arith-cube-eq-elim is on: then
-   * the equalities, and the implied equalities that are found, are
-   * eliminated (see cube/equality_elimination.h) and the test is applied to
-   * the result.
+   * A variable with equal bounds leaves no room for a cube, so:
+   * - without --arith-cube-eq-elim, the test is skipped;
+   * - with it, the equalities are eliminated first and the test runs on the
+   *   smaller problem (cube/equality_elimination.h).
    *
-   * With --arith-cube-implied-eq, the implied equalities are detected
-   * according to --arith-cube-implied-eq-order: with test-first, when the
-   * shifted system is infeasible (then, with --arith-cube-eq-elim, they are
-   * eliminated and the test is run again); with detect-first, before the
-   * test (paper, Sec. 6 and Lemma 6). If there are any, the test is then
-   * skipped, or, with --arith-cube-eq-elim, they are eliminated together with
-   * the explicit equalities and the test is run on the reduced problem.
+   * With --arith-cube-implied-eq, implied equalities are also looked for:
+   * before the test with detect-first (as in the paper), or after a failed
+   * test with test-first. They are then treated like the explicit ones.
    *
-   * Nothing derived from the shifted or strict bounds is sent: the test never
-   * produces conflicts, and produces lemmas only with
-   * --arith-cube-propagate-eq. Then, if the test fails after the implied
-   * equalities were detected, those of the original problem are sent as
-   * lemmas (see cubePropagateEqualities), and lemmaSent is set if one was
-   * new. With --arith-cube-propagate-eq-on-skip, this is also done when the
-   * test is skipped because of an equality.
+   * The test never sends a conflict. It sends lemmas only with
+   * --arith-cube-propagate-eq (see cubePropagateEqualities); lemmaSent is set
+   * if one of them was new.
    */
   bool unitCubeTest(bool& lemmaSent);
-  /** Returns true if the unit cube test can be applied to the current state. */
+  /** Whether the problem is linear and every variable is an integer. */
   bool cubeTestApplicable();
   /** Whether some variable (input or row) has equal lower and upper bounds. */
   bool cubeHasEquality();
@@ -858,14 +848,14 @@ class TheoryArithPrivate : protected EnvObj
   /** Runs the implied equality detection on p and reports the result. */
   ImpliedEqResult cubeImpliedEqualities(const CubeProblem& p);
   /**
-   * Sends each implied equality of res, detected on the snapshot whose
-   * variables are vars, as the lemma E => t >= u (or t <= u), where t = u is
-   * the equality, t <= u (or t >= u) is a bound of t and E explains the
-   * bounds that imply the equality over the rationals. With
-   * --arith-cube-propagate-eq-form=equality, the lemma is E => t = u
-   * instead, which is equivalent since E contains t <= u. The lemma is valid,
-   * since it follows from the original, non-strict bounds; the strict ones
-   * were only used to find it. Returns true if a lemma was sent.
+   * Sends each implied equality t = u of res as a lemma E => t >= u (or
+   * t <= u), the bound of t that is missing. E is the conjunction of the
+   * asserted bounds that imply the equality. With
+   * --arith-cube-propagate-eq-form=equality the lemma is E => t = u instead.
+   *
+   * The lemma is valid because E uses only the original bounds; the strict
+   * bounds were only needed to find the equality. vars maps the variables of
+   * the snapshot to this solver's variables. Returns true if a lemma was sent.
    */
   bool cubePropagateEqualities(const std::vector<ArithVar>& vars,
                                const ImpliedEqResult& res);
@@ -979,6 +969,8 @@ class TheoryArithPrivate : protected EnvObj
 
     IntStat d_numBranchesFailed;
 
+    // Statistics of the unit cube test (cube::*): how often it ran, why it
+    // failed or was skipped, and the time spent in it.
     IntStat d_cubeCalls;
     IntStat d_cubeSuccess;
     IntStat d_cubeSkippedEquality;
@@ -991,6 +983,7 @@ class TheoryArithPrivate : protected EnvObj
     IntStat d_cubeNotApplicable;
     TimerStat d_cubeTimer;
 
+    // Implied-equality detection (cube::impliedEq::*).
     IntStat d_cubeImpliedEqCalls;
     IntStat d_cubeImpliedEqRounds;
     IntStat d_cubeImpliedEqFound;
@@ -999,6 +992,7 @@ class TheoryArithPrivate : protected EnvObj
     IntStat d_cubeImpliedEqOnSkip;
     TimerStat d_cubeImpliedEqTimer;
 
+    // Equality elimination (cube::eqElim::*).
     IntStat d_cubeEqElimCalls;
     IntStat d_cubeEqElimEqualities;
     IntStat d_cubeEqElimFresh;

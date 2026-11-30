@@ -266,7 +266,7 @@ TheoryArithPrivate::ModelException::ModelException(TNode n, const char* msg)
 }
 TheoryArithPrivate::ModelException::~ModelException() {}
 
-// registering statistics for the test and the run
+// The cube::* statistics at the end belong to the unit cube test.
 TheoryArithPrivate::Statistics::Statistics(StatisticsRegistry& reg,
                                            const std::string& name)
     : d_statAssertUpperConflicts(
@@ -994,6 +994,8 @@ bool TheoryArithPrivate::AssertDisequality(ConstraintP constraint)
   // Should be fine in integers
   Assert(!isInteger(x_i) || c_i.isIntegral());
 
+  // The unit cube test checks its rounded point against every disequality,
+  // including the ones already removed from d_diseqQueue.
   if (options().arith.arithCubeTest)
   {
     d_assertedDiseqs.push_back(constraint);
@@ -2750,8 +2752,8 @@ const std::vector<std::pair<ArithVar, Rational>>& TheoryArithPrivate::cubeRow(
 
 bool TheoryArithPrivate::cubeTestApplicable()
 {
-  // The test only changes the assignment and never derives a lemma or a
-  // conflict, so it needs no proofs.
+  // The test is only for linear problems. (It is allowed with proofs on: it
+  // only changes the assignment and derives no conflict.)
   if (foundNonlinear())
   {
     return false;
@@ -2885,8 +2887,8 @@ bool TheoryArithPrivate::cubeInstall(const std::vector<ArithVar>& vars,
     sol.newValues.set(vars[i], DeltaRational(values[i]));
   }
 
-  // As around cvc5's other simplex calls: the bound counts of the rows are
-  // tracked while the assignment changes.
+  // Same bookkeeping as around cvc5's other simplex calls: the bound counts
+  // of the rows are kept up to date while the assignment changes.
   d_partialModel.stopQueueingBoundCounts();
   UpdateTrackingCallback utcb(&d_linEq);
   d_partialModel.processBoundsQueue(utcb);
