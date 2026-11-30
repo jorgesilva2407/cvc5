@@ -23,7 +23,7 @@ This artifact contains:
 | unit tests (30) | `test/unit/theory/arith_{exact_simplex,unit_cube,equality_elimination}_white.cpp` |
 | regressions (30) | `test/regress/cli/regress0/arith/cube-test-*.smt2` |
 | experiment scripts | [`scripts/`](scripts/) (shared), [`scripts/reportScripts/`](scripts/reportScripts/) (the report's experiments and figures); [`scripts/README.md`](scripts/README.md) says which script does what |
-| raw results | [`results/report_results/`](results/report_results/), [`results/propagation_results/`](results/propagation_results/) |
+| raw results | [`results/report_results/`](results/report_results/), [`results/propagation_results/`](results/propagation_results/); [`results/README.md`](results/README.md) describes the files and columns |
 
 Everything is on the branch `cube-test-v2` of the repository, which starts
 from the `cvc5-1.4.1` tag. `git diff cvc5-1.4.1 -- src test` shows every
