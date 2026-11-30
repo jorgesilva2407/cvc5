@@ -17,7 +17,6 @@ This artifact contains:
 | the report | submitted as a PDF with the archive (§6) |
 | every table, plot and number of the report, computed from the raw data | [`report/generated/`](report/generated/) |
 | design notes: decisions, how each component works, code map, testing plan | [`DESIGN.md`](DESIGN.md) |
-| the proposal | [`_SMT__Proposal-1-4.pdf`](_SMT__Proposal-1-4.pdf) |
 | new solver code | `src/theory/arith/linear/cube/` (`exact_simplex`, `unit_cube`, `equality_elimination`) |
 | integration into cvc5 | `src/theory/arith/linear/theory_arith_private.{h,cpp}` (`unitCubeTest` and the `cube*` helpers, called from `postCheck`); the options are in `src/options/arith_options.toml` |
 | unit tests (30) | `test/unit/theory/arith_{exact_simplex,unit_cube,equality_elimination}_white.cpp` |

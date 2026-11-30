@@ -8,7 +8,7 @@
 > report, see [README.md](README.md).
 
 DCC071 course project, Lara Amélia Maia de Freitas and Jorge Augusto de Lima e
-Silva. The proposal is [`_SMT__Proposal-1-4.pdf`](_SMT__Proposal-1-4.pdf). The
+Silva. "The proposal" is our project proposal (not included here). The
 paper is M. Bromberger and C. Weidenbach, *Fast cube tests for LIA constraint
 solving*, IJCAR 2016 (here "the paper" or "B&W").
 
