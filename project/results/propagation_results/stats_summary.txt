@@ -1,0 +1,160 @@
+== Correctness ==
+C1+C2first+C3-noprop       wrong vs :status   0   differs from B0   0   no answer before timeout   0
+C1+C2first+C3-prop-bound   wrong vs :status   0   differs from B0   0   no answer before timeout   0
+C1+C2first+C3-prop-eq      wrong vs :status   0   differs from B0   0   no answer before timeout   0
+instances where two configurations disagree: 0
+solved, status unknown and not solved by B0 (unchecked): 0
+
+== Per configuration (PAR-2: timeout counts 600 s; 'common' = 78 instances solved by every complete configuration) ==
+config                       run  solved   sat  unsat    TO  PAR-2 h  common s
+C1+C2first+C3-noprop         247      97    47     50   150     25.6      1228
+C1+C2first+C3-prop-bound     247      93    39     54   154     26.1       605
+C1+C2first+C3-prop-eq        247      92    38     54   155     26.3       559
+
+== Per family: solved/run and PAR-2 (h) ==
+family                        nC1+C2first+C3-nopropC1+C2first+C3-prop-boundC1+C2first+C3-prop-eq
+20180326-Bromberger          90    18/90    12.2h    16/90    12.5h    17/90    12.3h
+20180326-Bromberger+ie       55    18/55     6.3h    19/55     6.2h    18/55     6.3h
+20180326-Bromberger+ie2      53    15/53     6.5h    12/53     6.9h    11/53     7.1h
+CAV_2009_benchmarks           2     2/2      0.0h     2/2      0.0h     2/2      0.0h
+CAV_2009_benchmarks+ie        2     2/2      0.0h     2/2      0.0h     2/2      0.0h
+CAV_2009_benchmarks+ie2       7     7/7      0.0h     7/7      0.0h     7/7      0.0h
+dillig                        2     2/2      0.0h     2/2      0.0h     2/2      0.0h
+dillig+ie                     2     2/2      0.0h     2/2      0.0h     2/2      0.0h
+dillig+ie2                    2     2/2      0.0h     2/2      0.0h     2/2      0.0h
+prime-cone                   11    11/11     0.0h    11/11     0.0h    11/11     0.0h
+prime-cone+ie                 8     8/8      0.0h     8/8      0.0h     8/8      0.0h
+prime-cone+ie2               10    10/10     0.0h    10/10     0.0h    10/10     0.0h
+slacks                        1     0/1      0.2h     0/1      0.2h     0/1      0.2h
+slacks+ie                     1     0/1      0.2h     0/1      0.2h     0/1      0.2h
+slacks+ie2                    1     0/1      0.2h     0/1      0.2h     0/1      0.2h
+TOTAL                       247    97/247   25.6h    93/247   26.1h    92/247   26.3h
+
+== Per family: cube statistics (sums over the instances) ==
+-- C1+C2first+C3-noprop
+family                        calls     succ   skipEq  skipIEq    shInf  ieFound   elimEq   propag   cube ms    ie ms  elim ms
+20180326-Bromberger           27509        0        0        0    25476    20501   308911        0  10599548  8176647    39206
+20180326-Bromberger+ie        40405        0        0        0    39988   233803   709907        0   5567619  4426097    40560
+20180326-Bromberger+ie2       22402        0        0        0    20514    71530   268730        0   5228975  4297161    24016
+CAV_2009_benchmarks              57        0        0        0       56       23      213        0      1451      840       22
+CAV_2009_benchmarks+ie           18        0        0        0       18       54      100        0       484      244        5
+CAV_2009_benchmarks+ie2          64        0        0        0       61      251      476        0      2959     1767       31
+dillig                           34        0        0        0       33       43      173        0      1461      965       15
+dillig+ie                         4        0        0        0        4       12       15        0      1042      593        2
+dillig+ie2                       42        0        0        0       39      178      326        0      1662     1067       20
+prime-cone                      243        0        0        0      229      162      306        0      1467      671       37
+prime-cone+ie                   191        0        0        0      189      607      706        0      1336      601       97
+prime-cone+ie2                  297        0        0        0      289      968     1162        0      2554     1157      177
+slacks                          387        0        0        0      386        0     7513        0    183031   103000      591
+slacks+ie                       381        0        0        0      380     1143     8523        0    183196   103577      605
+slacks+ie2                      522        0        0        0      518     2399    12221        0    191503   160699      849
+TOTAL                         92556        0        0        0    88180   331674  1319282        0  21968288 17275086   106233
+-- C1+C2first+C3-prop-bound
+family                        calls     succ   skipEq  skipIEq    shInf  ieFound   elimEq   propag   cube ms    ie ms  elim ms
+20180326-Bromberger           60359        1        0        0    48656      788   922768      788  11364707  8802728   103546
+20180326-Bromberger+ie        27664        0        0        0     8058      507   394823      507   5502175  4472857    25073
+20180326-Bromberger+ie2       40499        1        0        0    20072      540   600420      533   5598031  4659389    38200
+CAV_2009_benchmarks              59        0        0        0       58       28      229       28      1501      869       23
+CAV_2009_benchmarks+ie           23        0        0        0       23        7      115        7       982      493        8
+CAV_2009_benchmarks+ie2          58        0        0        0       57       34      367       34      2871     1615       31
+dillig                           28        0        0        0       26       30      264       30       894      632       21
+dillig+ie                         6        0        0        0        6        6       21        6      1597      916        4
+dillig+ie2                       30        0        0        0       26       27      353       27      1016      698       25
+prime-cone                      339        0        0        0      204      160     1204      160      2813     1809      170
+prime-cone+ie                   300        0        0        0      149      137     2238      137      5249     4332      327
+prime-cone+ie2                  271        0        0        0      215      144     1442      144      2006      978      174
+slacks                          422        0        0        0      422        0     8300        0    182679   103273      619
+slacks+ie                       254        0        0        0      253        3     4493        3    197599   115292      412
+slacks+ie2                      286        0        0        0      286        6     4481        6    213953   183596      465
+TOTAL                        130598        2        0        0    78511     2417  1941518     2410  23078073 18349477   169098
+-- C1+C2first+C3-prop-eq
+family                        calls     succ   skipEq  skipIEq    shInf  ieFound   elimEq   propag   cube ms    ie ms  elim ms
+20180326-Bromberger           98974        0        0        0    28927      651  1205024      651  11547853  9173412    67276
+20180326-Bromberger+ie        42589        1        0        0     8140      592   558662      588   5854317  4799448    32276
+20180326-Bromberger+ie2       40257        0        0        0    33175      537   496649      537   6013609  5010853    44841
+CAV_2009_benchmarks              59        0        0        0       58       28      229       28      1569      906       24
+CAV_2009_benchmarks+ie           23        0        0        0       23        7      115        7       993      499        8
+CAV_2009_benchmarks+ie2          66        0        0        0       66       23      372       23      3502     1947       37
+dillig                           32        0        0        0       27       30      329       30      1079      796       27
+dillig+ie                         6        0        0        0        6        6       21        6      1603      922        4
+dillig+ie2                       30        0        0        0       27       33      354       33      1012      682       25
+prime-cone                      325        0        0        0      196      153     1041      153      2239     1304      138
+prime-cone+ie                   237        0        0        0      149      118     1524      118      2151     1461      185
+prime-cone+ie2                  260        0        0        0      211      138     1360      138      1902      888      160
+slacks                          418        0        0        0      418        0     8205        0    182698   103680      612
+slacks+ie                       253        0        0        0      252        3     4478        3    197486   114148      400
+slacks+ie2                      501        0        0        0      485       17     9960       17    141512   112782      710
+TOTAL                        184030        1        0        0    72160     2336  2288323     2332  23953525 19323728   146723
+
+== Solver statistics (sums; timeouts included, they stop with --tlimit) ==
+-- all instances
+config                             lemmas      conflicts       branches   dio.cutCalls       dio.cutsdio.conflictCalls         pivots      decisions
+C1+C2first+C3-noprop               102486         652331          54965          71211          37524          92556       13397884         861366
+C1+C2first+C3-prop-bound           143093         811893          96955          99817          32707         133538       12460110        1152823
+C1+C2first+C3-prop-eq              196165         827470         155042         140912          28043         190511       12323306        1145665
+-- the 78 instances solved by every complete configuration
+config                             lemmas      conflicts       branches   dio.cutCalls       dio.cutsdio.conflictCalls         pivots      decisions
+C1+C2first+C3-noprop                11056          87581           5858           6863           3035           8893        1052187         100093
+C1+C2first+C3-prop-bound             8391          52339           4670           5029           1831           6843         579340          54733
+C1+C2first+C3-prop-eq                7174          57952           3150           3863           1845           5336         597723          56788
+-- per family, C1+C2first+C3-noprop
+family                             lemmas      conflicts       branches   dio.cutCalls       dio.cutsdio.conflictCalls         pivots      decisions
+20180326-Bromberger                 33302         304877          18583          21158           8897          27509        6686920         399884
+20180326-Bromberger+ie              43005         166020          16886          31085          23501          40405        2949874         262331
+20180326-Bromberger+ie2             23803         166468          17973          17233           4412          22402        3280098         184909
+CAV_2009_benchmarks                    57            737             37             46             20             57          13792            513
+CAV_2009_benchmarks+ie                 20            140             16             13              2             18            928             90
+CAV_2009_benchmarks+ie2                66            751             48             49             16             64          16379            460
+dillig                                 35            723             24             26             10             34          17630            421
+dillig+ie                               4             11              4              2              0              4            618              7
+dillig+ie2                             42            680             35             34              7             42          17412            418
+prime-cone                            262            468             75            192            168            243           1079            529
+prime-cone+ie                         205            366             60            150            131            191           1035            408
+prime-cone+ie2                        310            591             82            232            215            297           1553            510
+slacks                                386           3712            386            298              0            387         157389           2179
+slacks+ie                             380           3699            380            292              0            381         156851           2172
+slacks+ie2                            609           3088            376            401            145            522          96326           6535
+-- per family, C1+C2first+C3-prop-bound
+family                             lemmas      conflicts       branches   dio.cutCalls       dio.cutsdio.conflictCalls         pivots      decisions
+20180326-Bromberger                 67065         423357          36266          46171          23734          62282        5883658         625682
+20180326-Bromberger+ie              30244         157618          23519          21132           3918          27845        2756613         204090
+20180326-Bromberger+ie2             43009         211700          35986          30992           4289          41293        3334605         307040
+CAV_2009_benchmarks                    84            757             37             45             19             60          13595            518
+CAV_2009_benchmarks+ie                 28            142             14             15              6             23           1022             86
+CAV_2009_benchmarks+ie2                83            897             43             39              6             59          16518            490
+dillig                                 56           1098             21             20              4             31          15254            697
+dillig+ie                              10             11              4              2              0              6            618              7
+dillig+ie2                             53           1102             21             21              5             31          13835            754
+prime-cone                            531           2074             86            241            221            354           7223           2203
+prime-cone+ie                         512           3448             71            201            187            310          18506           3716
+prime-cone+ie2                        423            974             65            199            182            282           2495           1052
+slacks                                422           3999            422            325              0            422         164438           2320
+slacks+ie                             255           3301            252            194              0            254         149865           2258
+slacks+ie2                            318           1415            148            220            136            286          81865           1910
+-- per family, C1+C2first+C3-prop-eq
+family                             lemmas      conflicts       branches   dio.cutCalls       dio.cutsdio.conflictCalls         pivots      decisions
+20180326-Bromberger                105332         385345          82084          75921          16584         103302        5706053         558401
+20180326-Bromberger+ie              45126         194715          36636          32580           5681          43824        2578263         229418
+20180326-Bromberger+ie2             42590         224561          34867          30784           5138          41127        3464633         337154
+CAV_2009_benchmarks                    92            818             37             45             19             60          13744            535
+CAV_2009_benchmarks+ie                 28            142             14             15              6             23           1022             86
+CAV_2009_benchmarks+ie2                84            762             50             45              8             66          16228            423
+dillig                                 76           1495             22             22              7             35          14648            915
+dillig+ie                              10             11              4              2              0              6            618              7
+dillig+ie2                             85           2002             22             21              4             34          16828           1169
+prime-cone                            611           2026             86            229            208            341           5762           2328
+prime-cone+ie                         450           3498             60            164            149            252          12860           3898
+prime-cone+ie2                        437           1150             64            190            173            269           3070           1077
+slacks                                418           3947            418            321              0            418         163377           2285
+slacks+ie                             254           3301            251            193              0            253         149864           2257
+slacks+ie2                            572           3697            427            380             66            501         176336           5712
+
+== Against C1+C2first+C3-noprop: solved only by the configuration / only by C1+C2first+C3-noprop ==
+C1+C2first+C3-prop-bound   gained    8  lost   12
+    20180326-Bromberger      +3    -5
+    20180326-Bromberger+ie   +4    -3
+    20180326-Bromberger+ie2  +1    -4
+C1+C2first+C3-prop-eq      gained    8  lost   13
+    20180326-Bromberger      +4    -5
+    20180326-Bromberger+ie   +3    -3
+    20180326-Bromberger+ie2  +1    -5

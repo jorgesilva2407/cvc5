@@ -1,0 +1,175 @@
+== Correctness ==
+B0                         wrong vs :status   0   differs from B0   0   no answer before timeout   0
+B0-nobrab (partial)        wrong vs :status   0   differs from B0   0   no answer before timeout   0
+C1                         wrong vs :status   0   differs from B0   0   no answer before timeout   0
+C1-nobrab                  wrong vs :status   0   differs from B0   0   no answer before timeout   0
+C1+C2first                 wrong vs :status   0   differs from B0   0   no answer before timeout   0
+C1+C2first+C3              wrong vs :status   0   differs from B0   0   no answer before timeout   0
+instances where two configurations disagree: 0
+solved, status unknown and not solved by B0 (unchecked): 17
+    /home/lara/cube-eq/QF_LIA/slacks/35-21.slack.smt2  C1=sat C1-nobrab=sat C1+C2first=sat C1+C2first+C3=sat
+    /home/lara/cube-eq/QF_LIA/slacks/35-27.slack.smt2  C1=sat C1-nobrab=sat C1+C2first=sat C1+C2first+C3=sat
+    /home/lara/cube-eq/QF_LIA/slacks/35-34.slack.smt2  C1=sat C1-nobrab=sat C1+C2first=sat C1+C2first+C3=sat
+    /home/lara/cube-eq/QF_LIA/slacks/40-28.slack.smt2  C1=sat C1-nobrab=sat C1+C2first=sat C1+C2first+C3=sat
+    /home/lara/cube-eq/QF_LIA/slacks/40-34.slack.smt2  C1=sat C1-nobrab=sat C1+C2first=sat C1+C2first+C3=sat
+    /home/lara/cube-eq/QF_LIA/slacks/45-28.slack.smt2  C1=sat C1-nobrab=sat C1+C2first=sat C1+C2first+C3=sat
+    /home/lara/cube-eq/QF_LIA/slacks/45-32.slack.smt2  C1=sat C1-nobrab=sat C1+C2first=sat C1+C2first+C3=sat
+    /home/lara/cube-eq/QF_LIA/slacks/45-33.slack.smt2  C1=sat C1-nobrab=sat C1+C2first=sat C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie/35-32.slack.smt2  C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie/35-34.slack.smt2  C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie/40-34.slack.smt2  C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie/45-32.slack.smt2  C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie/45-33.slack.smt2  C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie2/35-21.slack.smt2  C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie2/35-27.slack.smt2  C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie2/40-33.slack.smt2  C1+C2first+C3=sat
+    /home/lara/cube-eq/report_variants/slacks+ie2/45-28.slack.smt2  C1+C2first+C3=sat
+
+== Per configuration (PAR-2: timeout counts 600 s; 'common' = 2612 instances solved by every complete configuration) ==
+config                       run  solved   sat  unsat    TO  PAR-2 h  common s
+B0                          3800    3257  2846    411   543     98.7     16424
+B0-nobrab (partial)         3244    1873  1547    326  1371    234.5         -
+C1                          3800    3349  2938    411   451     79.4      2509
+C1-nobrab                   3800    2721  2314    407  1079    185.0     17363
+C1+C2first                  3800    3349  2938    411   451     79.5      2547
+C1+C2first+C3               3800    3448  3038    410   352     59.5      1273
+
+== Per family: solved/run and PAR-2 (h) ==
+family                        n                B0         B0-nobrab                C1         C1-nobrab        C1+C2first     C1+C2first+C3
+20180326-Bromberger         806   567/806   42.6h   186/806  103.7h   636/806   28.7h   618/806   31.7h   636/806   28.7h   635/806   28.9h
+20180326-Bromberger+ie      403   281/403   21.6h    66/287   36.8h   281/403   21.6h    95/403   51.5h   281/403   21.6h   317/403   14.5h
+20180326-Bromberger+ie2     403   277/403   22.1h                 -   276/403   22.2h    94/403   51.8h   276/403   22.2h   314/403   15.0h
+CAV_2009_benchmarks         591   588/591    0.9h   541/591   10.1h   591/591    0.0h   591/591    0.0h   591/591    0.0h   591/591    0.0h
+CAV_2009_benchmarks+ie      296   295/296    0.4h   268/296    5.7h   295/296    0.4h   265/296    6.7h   295/296    0.4h   296/296    0.0h
+CAV_2009_benchmarks+ie2     295   294/295    0.3h   278/295    3.9h   294/295    0.4h   276/295    4.7h   294/295    0.4h   295/295    0.0h
+dillig                      233   233/233    0.3h   207/233    5.3h   233/233    0.0h   233/233    0.0h   233/233    0.0h   233/233    0.0h
+dillig+ie                   117   116/117    0.3h   106/117    2.3h   116/117    0.3h   104/117    2.8h   116/117    0.3h   117/117    0.0h
+dillig+ie2                  116   116/116    0.2h   102/116    2.8h   116/116    0.2h   100/116    3.4h   116/116    0.2h   116/116    0.0h
+prime-cone                   37    37/37     0.0h    37/37     0.0h    37/37     0.0h    37/37     0.0h    37/37     0.0h    37/37     0.0h
+prime-cone+ie                18    18/18     0.0h                 -    18/18     0.0h    18/18     0.0h    18/18     0.0h    18/18     0.0h
+prime-cone+ie2               19    19/19     0.0h                 -    19/19     0.0h    19/19     0.0h    19/19     0.0h    19/19     0.0h
+slacks                      233   209/233    4.9h    41/233   32.0h   230/233    0.5h   230/233    0.5h   230/233    0.5h   230/233    0.5h
+slacks+ie                   116   102/116    2.6h    21/116   15.8h   102/116    2.6h    21/116   15.8h   102/116    2.6h   114/116    0.3h
+slacks+ie2                  117   105/117    2.5h    20/117   16.2h   105/117    2.5h    20/117   16.2h   105/117    2.5h   116/117    0.2h
+TOTAL                      3800  3257/3800  98.7h  1873/3244 234.5h  3349/3800  79.4h  2721/3800 185.0h  3349/3800  79.5h  3448/3800  59.5h
+
+== Per family: cube statistics (sums over the instances) ==
+-- C1
+family                        calls     succ   skipEq  skipIEq    shInf  ieFound   elimEq   propag   cube ms    ie ms  elim ms
+20180326-Bromberger            9599      450     7819        0     1281        0        0        0     38208        0        0
+20180326-Bromberger+ie       113224        0   112997        0      227        0        0        0      7976        0        0
+20180326-Bromberger+ie2       77498        0    77266        0      231        0        0        0      8291        0        0
+CAV_2009_benchmarks             559      469       74        0       16        0        0        0     16607        0        0
+CAV_2009_benchmarks+ie         7189        0     6948        0      241        0        0        0      7577        0        0
+CAV_2009_benchmarks+ie2        6464        0     6209        0      255        0        0        0      8634        0        0
+dillig                          251      213       34        0        4        0        0        0      7632        0        0
+dillig+ie                      2834        0     2727        0      107        0        0        0      3554        0        0
+dillig+ie2                     3111        0     2998        0      113        0        0        0      4121        0        0
+prime-cone                      412       19      137        0      256        0        0        0       905        0        0
+prime-cone+ie                   420        0      118        0      302        0        0        0       844        0        0
+prime-cone+ie2                  441        0      117        0      324        0        0        0      1368        0        0
+slacks                          199      199        0        0        0        0        0        0     10139        0        0
+slacks+ie                      5176        0     5089        0       87        0        0        0      3765        0        0
+slacks+ie2                     6235        0     6132        0      103        0        0        0      4045        0        0
+TOTAL                        233612     1350   228665        0     3547        0        0        0    123666        0        0
+-- C1-nobrab
+family                        calls     succ   skipEq  skipIEq    shInf  ieFound   elimEq   propag   cube ms    ie ms  elim ms
+20180326-Bromberger            7442      450     5882        0     1096        0        0        0     34343        0        0
+20180326-Bromberger+ie         2716        0     1795        0      887        0        0        0     14313        0        0
+20180326-Bromberger+ie2        5969        0     2946        0     2978        0        0        0     46358        0        0
+CAV_2009_benchmarks             575      469       49        0       57        0        0        0     17430        0        0
+CAV_2009_benchmarks+ie        14061        0     3427        0    10631        0        0        0   2254485        0        0
+CAV_2009_benchmarks+ie2       15566        0     3426        0    12139        0        0        0   2391266        0        0
+dillig                          267      213       17        0       37        0        0        0      9165        0        0
+dillig+ie                      5798        0      648        0     5150        0        0        0    895317        0        0
+dillig+ie2                     8007        0      953        0     7054        0        0        0   1217333        0        0
+prime-cone                      551       19       74        0      458        0        0        0      1958        0        0
+prime-cone+ie                   832        0       19        0      813        0        0        0      3127        0        0
+prime-cone+ie2                  449        0       33        0      416        0        0        0      1893        0        0
+slacks                          199      199        0        0        0        0        0        0     10253        0        0
+slacks+ie                       422        0        0        0      422        0        0        0      7114        0        0
+slacks+ie2                       28        0        0        0       28        0        0        0       161        0        0
+TOTAL                         62882     1350    19269        0    42166        0        0        0   6904516        0        0
+-- C1+C2first
+family                        calls     succ   skipEq  skipIEq    shInf  ieFound   elimEq   propag   cube ms    ie ms  elim ms
+20180326-Bromberger            9599      450     7819        8     1273       38        0        0    101123    62865        0
+20180326-Bromberger+ie       113224        0   112997      227        0      681        0        0      7557     7203        0
+20180326-Bromberger+ie2       77498        0    77266      232        0      696        0        0      8020     7690        0
+CAV_2009_benchmarks             559      469       74        0       16        0        0        0     30695    14128        0
+CAV_2009_benchmarks+ie         7189        0     6948      241        0      723        0        0      7158     6957        0
+CAV_2009_benchmarks+ie2        6464        0     6209      255        0      774        0        0      8226     8037        0
+dillig                          251      213       34        0        4        0        0        0     14522     6716        0
+dillig+ie                      2834        0     2727      107        0      321        0        0      3505     3424        0
+dillig+ie2                     3111        0     2998      113        0      339        0        0      3927     3835        0
+prime-cone                      412       19      137        0      256        0        0        0      1660      747        0
+prime-cone+ie                   420        0      118      302        0      932        0        0       830      776        0
+prime-cone+ie2                  441        0      117      324        0      977        0        0      1253     1176        0
+slacks                          199      199        0        0        0        0        0        0     18832     8523        0
+slacks+ie                      5176        0     5089       87        0      261        0        0      3666     3538        0
+slacks+ie2                     6235        0     6132      103        0      309        0        0      3701     3554        0
+TOTAL                        233612     1350   228665     1999     1549     6051        0        0    214675   139169        0
+-- C1+C2first+C3
+family                        calls     succ   skipEq  skipIEq    shInf  ieFound   elimEq   propag   cube ms    ie ms  elim ms
+20180326-Bromberger            8997      450        0        0     7891     8242    42886        0    366598   250309     6703
+20180326-Bromberger+ie         2361      223        0        0     1990     8841    18411        0    122748    68123     2031
+20180326-Bromberger+ie2        3659      230        0        0     2978    11585    22474        0    142610    99339     3319
+CAV_2009_benchmarks             559      469        0        0       89       23      257        0     33409    15708       32
+CAV_2009_benchmarks+ie          255      237        0        0       18      765      811        0     15330     7172       64
+CAV_2009_benchmarks+ie2         300      236        0        0       61      959     1184        0     19376     9528       85
+dillig                          251      213        0        0       37       43      176        0     16574     8018       17
+dillig+ie                       110      106        0        0        4      330      333        0      8017     3854       29
+dillig+ie2                      151      109        0        0       39      505      653        0      9552     4739       51
+prime-cone                      412       19        0        0      379      162      372        0      2497     1121       56
+prime-cone+ie                   201       10        0        0      189      637      736        0      1358      608       95
+prime-cone+ie2                  306        9        0        0      289      995     1189        0      2517     1133      172
+slacks                          199      199        0        0        0        0        0        0     18954     8573        0
+slacks+ie                        99       99        0        0        0      297      297        0     17240     4750      113
+slacks+ie2                      103      103        0        0        0      309      309        0      9438     4298      113
+TOTAL                         17963     2712        0        0    13964    33693    90088        0    786218   487273    12880
+
+== Against B0: solved only by the configuration / only by B0 ==
+B0-nobrab (partial)        gained    7  lost 1043
+    20180326-Bromberger      +6    -387
+    20180326-Bromberger+ie   +0    -181
+    CAV_2009_benchmarks      +0    -47
+    CAV_2009_benchmarks+ie   +0    -27
+    CAV_2009_benchmarks+ie2  +1    -17
+    dillig                   +0    -26
+    dillig+ie                +0    -10
+    dillig+ie2               +0    -14
+    slacks                   +0    -168
+    slacks+ie                +0    -81
+    slacks+ie2               +0    -85
+C1                         gained   93  lost    1
+    20180326-Bromberger      +69   -0
+    20180326-Bromberger+ie2  +0    -1
+    CAV_2009_benchmarks      +3    -0
+    slacks                   +21   -0
+C1-nobrab                  gained  108  lost  644
+    20180326-Bromberger      +75   -24
+    20180326-Bromberger+ie   +5    -191
+    20180326-Bromberger+ie2  +3    -186
+    CAV_2009_benchmarks      +3    -0
+    CAV_2009_benchmarks+ie   +0    -30
+    CAV_2009_benchmarks+ie2  +1    -19
+    dillig+ie                +0    -12
+    dillig+ie2               +0    -16
+    slacks                   +21   -0
+    slacks+ie                +0    -81
+    slacks+ie2               +0    -85
+C1+C2first                 gained   93  lost    1
+    20180326-Bromberger      +69   -0
+    20180326-Bromberger+ie2  +0    -1
+    CAV_2009_benchmarks      +3    -0
+    slacks                   +21   -0
+C1+C2first+C3              gained  193  lost    2
+    20180326-Bromberger      +69   -1
+    20180326-Bromberger+ie   +37   -1
+    20180326-Bromberger+ie2  +37   -0
+    CAV_2009_benchmarks      +3    -0
+    CAV_2009_benchmarks+ie   +1    -0
+    CAV_2009_benchmarks+ie2  +1    -0
+    dillig+ie                +1    -0
+    slacks                   +21   -0
+    slacks+ie                +12   -0
+    slacks+ie2               +11   -0

@@ -1,0 +1,70 @@
+note: B0-nobrab has 3244 of 3800 instances
+
+== Soundness
+answers contradicting the SMT-LIB status: 0
+instances on which two configurations disagree: 0
+runs without an answer that did not reach the timeout: 0
+instances without a known status: 34, solved by some configuration: 32
+
+== Table 2 (tab:summary): solved, PAR-2 (s), speed-up; C3 = C1+C2first+C3
+family                     n |     B0     C1 C1+C2f |        B0        C1  C1+C2fir | B0->C1, C1->C3, B0->C3 (Wilcoxon p)
+dillig                   233 |    233    233    233 |       958        29        38 | 6.96x p=1.7e-36, 0.79x p=7.6e-32, 5.52x p=9.3e-34
+slacks                   233 |    209    230    230 |    17,724     1,829     1,838 | 18.51x p=1.2e-30, 0.80x p=1.8e-32, 14.92x p=5.7e-31
+CAV2009                  591 |    588    591    591 |     3,072        55        72 | 5.42x p=1.1e-76, 0.82x p=1.1e-68, 4.45x p=7.8e-73
+Bromberger               806 |    567    636    635 |   153,192   103,324   104,041 | 10.29x p=1.6e-64, 0.83x p=1.8e-75, 8.70x p=9.5e-51
+prime-cone                37 |     37     37     37 |         3         3         5 | 1.37x (n.s.) p=0.87, 0.80x p=5.9e-05, 1.09x (n.s.) p=0.28
+dillig +ie/+ie2          233 |    232    232    233 |     1,720     1,728        39 | 0.94x p=2.5e-17, 5.89x p=3.2e-34, 5.56x p=4.8e-33
+slacks +ie/+ie2          233 |    207    207    230 |    18,612    18,614     1,846 | 0.98x p=0.0014, 12.76x p=9.7e-31, 12.44x p=7.8e-31
+CAV2009 +ie/+ie2         591 |    589    589    591 |     2,573     2,592        74 | 0.96x p=4.8e-43, 4.48x p=2.9e-75, 4.31x p=1.5e-73
+Bromberger +ie/+ie2      806 |    558    557    631 |   157,409   157,812   106,179 | 0.97x p=1e-25, 7.63x p=5.5e-52, 7.46x p=3e-51
+prime-cone +ie/+ie2       37 |     37     37     37 |         4         7         7 | 0.79x p=3.5e-06, 1.67x (n.s.) p=0.9, 1.31x (n.s.) p=0.37
+original files          1900 |   1634   1727   1726 |   174,950   105,240   105,994 | 7.96x p=4.8e-204, 0.82x p=5e-206, 6.55x p=2.2e-179
++ie variants            1900 |   1623   1622   1722 |   180,318   180,752   108,145 | 0.96x p=2.9e-79, 6.25x p=1.7e-184, 6.02x p=3.8e-180
+all                     3800 |   3257   3349   3448 |   355,268   285,992   214,139 | 2.77x p=3.7e-90, 2.19x p=5.2e-54, 6.28x p=0
+
+== Figure 1 (fig:cactus): solved within 0.1 s / 1 s / 10 s
+C1+C2first+C3   solved  3448; within 0.1 s 1916, 1 s 3388, 10 s 3420
+C1              solved  3349; within 0.1 s 1553, 1 s 2670, 10 s 3139
+C1+C2first      solved  3349; within 0.1 s 1431, 1 s 2668, 10 s 3140
+B0              solved  3257; within 0.1 s 924, 1 s 1974, 10 s 2854
+C1-nobrab       solved  2721; within 0.1 s 1443, 1 s 2231, 10 s 2464
+
+== Figure 2 (fig:scatter): instances at least 2x faster / slower (PAR-2 times)
+B0 vs C1: 1264 at least 2x faster, 18 at least 2x slower (largest slowdown on an original file: 2.0x)
+C1 vs C1+C2first+C3: 1237 at least 2x faster, 42 at least 2x slower (largest slowdown on an original file: 7.3x)
+B0 vs C1+C2first+C3: 2438 at least 2x faster, 73 at least 2x slower (largest slowdown on an original file: 7.6x)
+written scatter_trio.pdf
+
+== Table 3 (tab:cube-stats): sums over the solved instances
+configuration   instances  solved      calls    success skip expl. skip impl.      found      elim.  time (s)   (%)
+C1              original     1727     11,020      1,350      8,064          0          0          0      73.5   5.1
+C1              variants     1622    222,592          0    220,601          0          0          0      50.2   0.4
+C1+C2first      original     1727     11,020      1,350      8,064          8         38          0     166.8  11.0
+C1+C2first      variants     1622    222,592          0    220,601      1,991      6,013          0      47.8   0.3
+C1+C2first+C3   original     1726     10,418      1,350          0          0      8,470     43,691     438.0  27.7
+C1+C2first+C3   variants     1722      7,545      1,362          0          0     25,223     46,397     348.2  26.1
+C1: time in the test over all solved runs 124 s, 0.8 % of their CPU time
+C1+C2first+C3: time in the test over all solved runs 786 s, 26.9 % of their CPU time
+C1: CPU time of its 1622 solved variants 13,943 s
+C1+C2first+C3: CPU time of its 1722 solved variants 1,335 s
+
+== Gained / lost instances (by family) and instances nobody solves
+B0 -> C1: +93 {'20180326-Bromberger': 69, 'CAV_2009_benchmarks': 3, 'slacks': 21}; -1 {'20180326-Bromberger+ie2': 1}
+C1 -> C1+C2first+C3: +101 {'20180326-Bromberger+ie': 37, '20180326-Bromberger+ie2': 38, 'CAV_2009_benchmarks+ie': 1, 'CAV_2009_benchmarks+ie2': 1, 'dillig+ie': 1, 'slacks+ie': 12, 'slacks+ie2': 11}; -2 {'20180326-Bromberger': 1, '20180326-Bromberger+ie': 1}
+B0 -> C1+C2first+C3: +193 {'20180326-Bromberger': 69, 'CAV_2009_benchmarks': 3, 'slacks': 21, '20180326-Bromberger+ie': 37, '20180326-Bromberger+ie2': 37, 'CAV_2009_benchmarks+ie': 1, 'CAV_2009_benchmarks+ie2': 1, 'dillig+ie': 1, 'slacks+ie': 12, 'slacks+ie2': 11}; -2 {'20180326-Bromberger': 1, '20180326-Bromberger+ie': 1}
+unsolved by all of B0, C1, C1+C2first, C1+C2first+C3: 350 {'20180326-Bromberger': 344, 'slacks': 6}, of which status unsat: 155
+
+== Table 4 (tab:brab): the 3244 instances all six configurations ran (1900 original, 1344 variants)
+configuration     orig     PAR-2    var     PAR-2    all     PAR-2
+B0                1634   174,950   1275    50,526   2909   225,475
+B0-nobrab         1012   543,691    861   300,667   1873   844,358
+C1                1727   105,240   1275    50,591   3002   155,831
+C1-nobrab         1709   115,862    852   310,979   2561   426,841
+C1+C2first        1727   105,331   1275    50,608   3002   155,938
+C1+C2first+C3     1726   105,994   1337     4,429   3063   110,423
+
+== Table 5 (tab:prop): propagation, 247 instances
+C1+C2first+C3-noprop       solved 97 (47/50) PAR-2 92,011 lemmas 0 (0) wrong 0
+C1+C2first+C3-prop-bound   solved 93 (39/54) PAR-2 93,939 lemmas 2,410 (203) wrong 0 | +8 (Counter({'unsat': 6, 'sat': 2})) -12 (Counter({'sat': 10, 'unsat': 2})) families ['20180326-Bromberger'] | on 46 both solve, control >= 0.5 s: speed-up 1.43x, >= 2x faster 14, >= 2x slower 9 | control time of the losses [0.31, 0.39, 2.15, 2.66, 12.61, 23.84, 30.14, 52.22, 68.65, 69.43, 189.06, 228.62]
+C1+C2first+C3-prop-eq      solved 92 (38/54) PAR-2 94,507 lemmas 2,332 (203) wrong 0 | +8 (Counter({'unsat': 7, 'sat': 1})) -13 (Counter({'sat': 10, 'unsat': 3})) families ['20180326-Bromberger'] | on 44 both solve, control >= 0.5 s: speed-up 1.53x, >= 2x faster 15, >= 2x slower 9 | control time of the losses [0.31, 1.78, 2.65, 2.86, 8.27, 8.53, 23.51, 23.84, 30.14, 52.22, 56.21, 69.43, 228.62]
+
