@@ -108,6 +108,7 @@ class ExactSimplex
     size_t d_id;
   };
 
+  /** Whether v is below its lower (resp. above its upper) bound. */
   bool belowLower(ArithVar v) const;
   bool aboveUpper(ArithVar v) const;
   /** Whether nonbasic v can be increased (resp. decreased) by some amount. */
@@ -128,11 +129,16 @@ class ExactSimplex
   /** Debug check: every row holds under the current assignment. */
   bool debugRowsHold() const;
 
+  /** The rows, each solved for its basic variable. */
   Tableau d_tableau;
+  /** The current assignment, indexed by variable. */
   std::vector<DeltaRational> d_values;
+  /** The bounds, indexed by variable; empty if the variable has none. */
   std::vector<std::optional<Bound>> d_lower;
   std::vector<std::optional<Bound>> d_upper;
+  /** The ids of the bounds in the last conflict found by check(). */
   std::vector<size_t> d_explanation;
+  /** The pivots done by the current (or last) call to check(). */
   uint64_t d_pivots;
 };
 

@@ -214,6 +214,8 @@ ImpliedEqResult detectImpliedEqualities(const CubeProblem& p,
       s.setUpperBound(vars[v], *ub, upperId(v));
       continue;
     }
+    // A strict bound x > l (resp. x < u) is the bound x >= l + delta (resp.
+    // x <= u - delta) over the delta-rationals.
     if (lb)
     {
       Assert(lb->infinitesimalIsZero());

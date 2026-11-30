@@ -2885,6 +2885,8 @@ bool TheoryArithPrivate::cubeInstall(const std::vector<ArithVar>& vars,
     sol.newValues.set(vars[i], DeltaRational(values[i]));
   }
 
+  // As around cvc5's other simplex calls: the bound counts of the rows are
+  // tracked while the assignment changes.
   d_partialModel.stopQueueingBoundCounts();
   UpdateTrackingCallback utcb(&d_linEq);
   d_partialModel.processBoundsQueue(utcb);

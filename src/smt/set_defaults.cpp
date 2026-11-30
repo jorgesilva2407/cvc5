@@ -802,6 +802,8 @@ void SetDefaults::setDefaultsPost(const LogicInfo& logic, Options& opts) const
         bv, boolToBitvector, options::BoolToBVMode::OFF, "non-BV logic");
   }
 
+  // The propagation options of the unit cube test only make sense together
+  // with the options they refine.
   if (opts.arith.arithCubePropagateEq && !opts.arith.arithCubeImpliedEq)
   {
     throw FatalOptionException(

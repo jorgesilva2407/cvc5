@@ -115,6 +115,11 @@ struct Substitution
   Equation d_eq;
 };
 
+/**
+ * Solves a queue of integer equations (d_currentF) into substitutions
+ * (d_subs), following DioSolver. Every variable is a natural number: those of
+ * the problem, then the fresh ones introduced by decomposition.
+ */
 class Eliminator
 {
  public:
@@ -123,6 +128,7 @@ class Eliminator
   {
   }
 
+  /** Adds the equation e to the queue (DioSolver::pushInputConstraint). */
   void pushInputConstraint(Equation e)
   {
     if (!d_infeasible)
@@ -150,6 +156,10 @@ class Eliminator
    * not divide the constant, i.e., e has no integer solution.
    */
   bool reduceByGCD(Equation& e) const;
+  /**
+   * Moves the equation with the coefficient of least absolute value to the
+   * front of the queue.
+   */
   void moveMinimumByAbsToQueueFront();
   /** A variable whose coefficients in the queue have gcd 1, if any. */
   std::optional<size_t> columnGcdIsOne() const;
@@ -167,11 +177,16 @@ class Eliminator
 
   /** The number of variables, including the fresh ones. */
   size_t d_numVars;
+  /** The number of fresh variables introduced. */
   size_t d_fresh = 0;
+  /** Steps (solved or decomposed equations) taken, and their limit. */
   uint64_t d_steps = 0;
   uint64_t d_stepLimit;
+  /** Set when an equation without integer solutions is found. */
   bool d_infeasible = false;
+  /** The equations not solved yet, each reduced by its gcd. */
   std::deque<Equation> d_currentF;
+  /** The substitutions, in the order they were made. */
   std::vector<Substitution> d_subs;
 };
 
