@@ -10,7 +10,23 @@ implied equalities to cvc5 as lemmas. This folder has the scripts and raw
 data of our evaluation. The report is submitted as a PDF together with this
 archive.
 
-Where things are:
+In short:
+
+- C1, the unit cube test: if a cube of edge one fits inside the problem's
+  polyhedron, rounding its centre gives an integer solution. Finding the
+  centre takes one extra simplex call, which can replace the whole
+  branch-and-bound search.
+- C2, implied equalities: an equality leaves no room for a cube, so the test
+  fails on it. C2 finds the equalities that are not written in the problem
+  but follow from it.
+- C3, equality elimination: C3 removes the equalities (written and found) by
+  solving them over the integers, which gives a smaller problem without
+  equalities, on which the test can work.
+
+## Organization
+
+The archive is the cvc5 1.4.1 source tree with our changes, plus the
+`project/` folder:
 
 - `src/theory/arith/linear/cube/`: the new code (`exact_simplex`,
   `unit_cube`, `equality_elimination`).
@@ -27,6 +43,10 @@ Where things are:
 
 The code is on the branch `cube-test-v2`, which starts from the `cvc5-1.4.1`
 tag, so `git diff cvc5-1.4.1 -- src test` shows all our changes to cvc5.
+Besides the files above, we only changed the build files to add our sources
+and tests (`src/CMakeLists.txt`, `test/unit/theory/CMakeLists.txt`,
+`test/regress/cli/CMakeLists.txt`), and `src/smt/set_defaults.cpp`, which
+checks that the new options are combined correctly.
 
 ## Quick check
 
@@ -93,7 +113,10 @@ make -C build-debug -j$(nproc)
 
 `unrestricted` is cvc5's optimized build, and it is the one we used for all
 experiments. The first build needs internet (for `--auto-download`) and takes
-30 to 60 minutes with 8 cores.
+30 to 60 minutes with 8 cores. The solver is then `build-release/bin/cvc5`,
+and `build-release/bin/cvc5 --version` should print a line starting with
+`cvc5 1.4.1`. After changing a source file, run `make` again; it only
+recompiles what changed.
 
 The results were produced with the binary built from commit `1bdccedb1` (it
 is written in each `results/*/*.setup.txt`). The commits after it only change
@@ -101,7 +124,8 @@ comments, documentation and report files.
 
 ## Running cvc5 with the test
 
-Everything is off by default, and without the new options cvc5 behaves like
+cvc5 is run as `build-release/bin/cvc5 [options] file.smt2` and prints `sat`,
+`unsat` or `unknown`. Everything we added is off by default, and without the new options cvc5 behaves like
 1.4.1. The options are:
 
 - `--arith-cube-test`: the unit cube test (C1).
@@ -113,6 +137,8 @@ Everything is off by default, and without the new options cvc5 behaves like
   equalities to cvc5 as lemmas.
 - `--arith-cube-propagate-eq-form=bound|equality`: the form of these lemmas
   (default `bound`).
+- `--arith-cube-pivot-limit=N`: the most pivots per simplex call made by the
+  test (default 10,000).
 
 Example with the full pipeline used in the report (C1+C2first+C3), printing
 the answer and the test's statistics:
@@ -138,6 +164,10 @@ build-debug/bin/test/unit/theory/arith_equality_elimination_white
 cd build-debug && ctest -R cube-test        # the 30 regressions
 ```
 
+Each unit test binary ends with `[  PASSED  ]`, and `ctest` with
+`100% tests passed, 0 tests failed out of 30`. They take less than a minute.
+`ctest` without `-R` runs all of cvc5's tests (about an hour).
+
 - `arith_exact_simplex_white` (9 tests): feasible and infeasible systems,
   strict bounds, the explanations (checked to be real Farkas conflicts), the
   pivot limit, and random systems.
@@ -161,7 +191,18 @@ Finally, a mutation check: `scripts/testing/mutate.sh` puts one bug at a time
 in the code (wrong shift, rounding down, skipping the disequality check, a
 missing bound in an explanation, ...) and runs the tests. All 6 bugs were
 caught. This was done before C3 existed; the output is in
-`results/mutation/summary.txt`.
+`results/mutation/summary.txt`. To run it again, use a separate copy of the
+repository (it edits the source files) with its own debug build:
+
+```
+git worktree add --detach ../cvc5-mutation
+cd ../cvc5-mutation
+./configure.sh debug --name=build --auto-download && make -C build -j$(nproc)
+project/scripts/testing/mutate.sh . /tmp/mutation
+```
+
+It writes one line per mutant to `/tmp/mutation/summary.txt`. This needs git,
+so it does not work from the archive alone.
 
 ## Reproducing the experiments
 
@@ -181,7 +222,15 @@ not need to run it.
 equalities (`+ie`, `+ie2`), and `scripts/reportScripts/prepare_report.py`
 chooses, with a fixed seed, which variant each file gets. So the same release
 always gives the same 3,800 instances. The list we used is in
-`results/report_results/*.csv.files`.
+`results/report_results/*.csv.files`. To prepare the instances without
+running an experiment:
+
+```
+python3 project/scripts/reportScripts/prepare_report.py ~/cube-eq/QF_LIA ~/cube-eq
+```
+
+This writes the variants to `~/cube-eq/report_variants/` and the list of the
+3,800 instances to `~/cube-eq/report_files.tsv`.
 
 ### Main experiment (Tables 2-4, Figures 1-2)
 
@@ -197,7 +246,7 @@ Six configurations, one script each:
 | `C1+C2first+C3` | `report_c2first_c3.sh` | C1+C2first plus `--arith-cube-eq-elim` |
 
 ```
-cd ~/cvc5      # the top folder
+cd cube-test-artifact      # the top folder (or your clone of the repository)
 project/scripts/reportScripts/report_all.sh build-release/bin/cvc5 ~/cube-eq   # all six in the background
 # or one per terminal, e.g.
 project/scripts/reportScripts/report_c1.sh build-release/bin/cvc5 ~/cube-eq
@@ -247,43 +296,19 @@ hours. Here cvc5 gets the timeout itself (`--tlimit`), so runs that time out
 still have statistics. The 247 instances are listed in
 `results/propagation_results/*.csv.files`.
 
-### Tables and figures
+### Raw data of the report
 
-All tables, plots and numbers of the report's evaluation come from the CSVs
-in `results/` and one script:
-
-```
-python3 -m venv ~/figs-venv && ~/figs-venv/bin/pip install -r project/scripts/reportScripts/requirements.txt
-~/figs-venv/bin/python project/scripts/reportScripts/report_figures.py
-```
-
-It writes to `report/generated/` (`--out` changes this; `--results` and
-`--prop` change where it reads from). What is where:
-
-| in the report | in `report/generated/` |
-|---|---|
-| soundness paragraph | `numbers.txt`, "Soundness" |
-| Table 2: solved, PAR-2, speed-ups | `numbers.txt`, "Table 2" |
-| Figure 1 (cactus plot) and the counts within 0.1 / 1 / 10 s | `cactus.tex` and `numbers.txt`, "Figure 1" |
-| Figure 2 (scatter plots) and the 2x faster/slower counts | `scatter_trio.pdf` and `numbers.txt`, "Figure 2" |
-| Table 3: statistics of the test | `numbers.txt`, "Table 3" |
-| instances gained and lost, the 350 nobody solves | `numbers.txt`, "Gained / lost" |
-| Table 4: with and without brab | `numbers.txt`, "Table 4" |
-| Table 5: propagation | `numbers.txt`, "Table 5" |
-
-The files there now were computed from our results. The cactus plot in the
-report uses part of the points in `cactus.tex`, and its Figure 2 differs from
-`scatter_trio.pdf` only in style.
-
-`report_stats.py` and `report_summary.sh` (also in `reportScripts/`) give
-other summaries: per family, per file, and solver statistics.
-
-### About the data
+The raw results used in the report are in `project/results/`, one CSV per
+configuration: `report_results/` for the main experiment (Tables 2-4,
+Figures 1-2) and `propagation_results/` for the propagation experiment
+(Table 5). `results/README.md` explains the files and their columns.
+`report_figures.py` (see "Quick check") recomputes all the tables, plots and
+numbers of the report from these CSVs and writes them to
+`project/report/generated/`.
 
 - An unsolved run has `answer` = `none`, and PAR-2 counts it as 600 s.
 - B0 is our binary with all new options off, not a separate build of cvc5
   1.4.1. With the options off our code is never reached.
-- `results/README.md` explains the files and columns.
 
 ## Making the archive
 
